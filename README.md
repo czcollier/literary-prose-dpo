@@ -11,6 +11,22 @@ Built around classic narrative corpora from [Standard Ebooks](https://standardeb
 - **Dataset Repository:** `czcollier/literary-prose-dpo-pairs`
 - **Colab Notebook:** `train_literary_prose_gemma2.ipynb`
 
+## Why Build a Literary De-Slopper?
+
+Modern instruction-tuned and RLHF-aligned language models are strong at high-level structure—plotting, continuity, and exposition—but tend to collapse into a uniform "assistant" voice at the sentence level, even when prompted for literary fiction. That register ("AI slop") shows up as repeatable stylistic habits:
+
+- **Abstract summarizing & stock tropes:** Phrases like *"a testament to"*, *"palpable tension"*, *"quiet resolve"*, *"steeped in"*, *"poignant reminder"*, and unearned thematic wrap-ups at the end of paragraphs.
+- **Rhythmic monotony:** Symmetrical "rule-of-three" adjective lists, weak copulas (*was*, *felt*, *seemed*), and flat clause structures instead of periodic subordination, appositives, and tactile momentum.
+- **Lexical flattening:** Preference tuning toward helpful, safe chat responses compresses vocabulary toward high-frequency generalities, stripping away concrete, low-Zipf nouns and sensory verbs.
+
+Prompting alone ("avoid clichés", "write like Virginia Woolf") is brittle: negative instructions are weak against post-training priors, and chat-aligned models either overcorrect into purple pastiche or drift back to assistant cadence within a few sentences.
+
+A dedicated **de-slopper** built on a pretrained base model addresses this directly:
+
+1. **No assistant prior to fight:** Fine-tuning directly from the base `google/gemma-2-9b` checkpoint avoids unlearning chat-RLHF habits.
+2. **Contrastive suppression via DPO:** Masked SFT teaches authentic clause architecture and sensory diction from public-domain masters, while DPO explicitly lowers the probability of matched AI-slop rewrites (`rejected`) relative to human prose (`chosen`).
+3. **Decoupled drafting and prose polish:** Separating content/beat generation (`[AI DRAFT]`) from surface stylistic realization (`[REWRITTEN PROSE]`) lets writers draft with any model or rough outline, then run a fast, controllable, locally hosted 9B GGUF pass to tighten syntax and restore concrete texture.
+
 ## Why Rewrite / De-Slopper (v3)?
 
 Earlier iterations (`v1`/`v2`) framed the task as scene-spine-to-prose composition and forced present-tense conjugation across human excerpts. That created two failure modes:
